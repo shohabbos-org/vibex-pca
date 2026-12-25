@@ -6,7 +6,6 @@ import path from 'node:path';
 import {
   limitError, MAX_FILE_BYTES, MAX_FILES, MIB, newMark, personKeyOf, plainErrors, readUploadOutput, safeFileName, sendFiles, timeLimitMs,
   uploadFile, uploadScript, visibleScript, type UploadLogin, type UploadRun, type UploadState,
-  UPLOAD_PAGE,
 } from '../src/main/chatUpload';
 import { uploadLine } from '../src/renderer/chatUploadText';
 
@@ -84,8 +83,7 @@ test.describe('limits: 100 MiB per file and 10 files per message', () => {
     expect(limitError({ bytes: 104_000_000, isFile: true }, 0)).toBeNull();
     expect(limitError({ bytes: 104_857_601, isFile: true }, 0)).toBe(plainErrors.tooLarge);
   });
-  test('the larger file gets a pointer to the upload page', () => {
-    expect(plainErrors.tooLarge).toContain(UPLOAD_PAGE);
+  test('the larger file is told the limit', () => {
     expect(plainErrors.tooLarge).toContain('100 MiB');
   });
   test('the 11th file of a message is refused, the 10th is not', () => {
@@ -180,6 +178,11 @@ test.describe('the server lines', () => {
     expect(read(`${mark} failed 1 sudo: a password is required`)).toEqual({ kind: 'error', error: plainErrors.notReady });
     expect(read(`${mark} failed 1 chat upload is not ready on this server`)).toEqual({ kind: 'error', error: plainErrors.notReady });
     expect(read('')).toEqual({ kind: 'error', error: plainErrors.network });
+  });
+  test('a server with no file store says so, and no error names an upload page', () => {
+    expect(read(`${mark} failed 1 not ready: file storage is turned off`)).toEqual({ kind: 'error', error: plainErrors.notReady });
+    expect(plainErrors.notReady).toContain('Pictures still work');
+    for (const words of Object.values(plainErrors)) expect(words).not.toMatch(/upload page|https?:|\.invalid/i);
   });
   test('no error shows raw server text', () => {
     for (const words of Object.values(plainErrors)) expect(words).not.toMatch(/refused:|exit|sudo|rclone|stderr/i);
@@ -451,6 +454,6 @@ test.describe('the chip words', () => {
     expect(uploadLine({ phase: 'saving', percent: 100, mib: 3.2, error: null })).toEqual({ text: 'Saving on the server', tone: 'busy', bar: 100 });
     expect(uploadLine({ phase: 'done', percent: 100, mib: 3.2, error: null })).toEqual({ text: 'On the server', tone: 'ok', bar: null });
     expect(uploadLine({ phase: 'failed', percent: 0, mib: 3.2, error: plainErrors.network })).toEqual({ text: plainErrors.network, tone: 'error', bar: null });
-    expect(uploadLine({ phase: 'refused', percent: 0, mib: 120, error: plainErrors.tooLarge })?.text).toContain(UPLOAD_PAGE);
+    expect(uploadLine({ phase: 'refused', percent: 0, mib: 120, error: plainErrors.tooLarge })?.text).toBe(plainErrors.tooLarge);
   });
 });

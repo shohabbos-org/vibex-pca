@@ -70,7 +70,7 @@ function siteValues() {
   }
   const read = JSON.parse(readFileSync(file, 'utf8'));
   const site = {};
-  for (const name of ['host', 'user', 'hostKey', 'hostKeyFingerprint', 'uploadPage']) {
+  for (const name of ['host', 'user', 'hostKey', 'hostKeyFingerprint']) {
     if (typeof read[name] !== 'string' || !read[name].trim()) throw new Error(`${file}: "${name}" is missing or empty`);
     site[name] = read[name].trim();
   }

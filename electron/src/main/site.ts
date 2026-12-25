@@ -9,8 +9,6 @@ export interface Site {
   /// The server's ed25519 host key, as `ssh-ed25519 <base64>`, and its SHA256 fingerprint. The app pins them (pcaHostKey.ts).
   hostKey: string;
   hostKeyFingerprint: string;
-  /// Where a person sends a file that is too large for the chat. Shown as text only.
-  uploadPage: string;
 }
 
 /// Made up. 203.0.113.0/24 is kept for documents (RFC 5737), and the key pair was made for this file and thrown away.
@@ -19,7 +17,6 @@ export const EXAMPLE_SITE: Site = {
   user: 'pca',
   hostKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHskZSbJ74lpVMds6VWUzrOBw+bq078/gUcLSYkScbNU',
   hostKeyFingerprint: 'SHA256:nWlCa0k8AYz2R0+dYNoYQlcJ7hkEcYeBBI2Cggjez0w',
-  uploadPage: 'files.example.invalid/upload',
 };
 
 declare const VIBEX_SITE: Site;
