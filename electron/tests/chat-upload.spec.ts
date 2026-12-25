@@ -181,7 +181,7 @@ test.describe('the server lines', () => {
   });
   test('a server with no file store says so, and no error names an upload page', () => {
     expect(read(`${mark} failed 1 not ready: file storage is turned off`)).toEqual({ kind: 'error', error: plainErrors.notReady });
-    expect(plainErrors.notReady).toContain('Pictures still work');
+    expect(plainErrors.notReady).toContain('PNG, JPEG, GIF and WebP pictures still work');
     for (const words of Object.values(plainErrors)) expect(words).not.toMatch(/upload page|https?:|\.invalid/i);
   });
   test('no error shows raw server text', () => {

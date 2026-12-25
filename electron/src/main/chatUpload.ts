@@ -48,7 +48,7 @@ export interface UploadState {
 export const plainErrors = {
   tooLarge: 'This file is larger than 100 MiB, so the chat cannot send it.',
   tooMany: `At most ${MAX_FILES} files go in one message. Send this file in the next message.`,
-  folder: 'A folder cannot be sent. Make a zip of the folder, then attach the zip.',
+  folder: 'A folder cannot be sent from the chat.',
   unreadable: 'This file cannot be read on this computer. Check that it is still there, then attach it again.',
   empty: 'This file is empty, so there is nothing to send.',
   notPersonFolder: 'Files go to your own folder on the team server. Open your folder (/srv/pca/people/<your key>) as the project.',
@@ -56,7 +56,7 @@ export const plainErrors = {
   network: 'The file did not reach the server. Check the internet connection, then press Send again.',
   timeout: 'The upload took too long. Check the internet connection, then press Send again.',
   changed: 'The file changed on this computer while it was sent. Press Send again.',
-  notReady: 'The team server does not take files. Remove this file, then paste its text into the message. Pictures still work.',
+  notReady: 'The team server does not take files. Remove this file, then paste its text into the message. PNG, JPEG, GIF and WebP pictures still work.',
   refusedName: 'The server refused this file name. Rename the file on this computer, then attach it again.',
   serverFull: 'The server has too many files of this name today. Rename the file, then attach it again.',
   unseen: 'The server saved the file, but Claude cannot see it yet. Wait one minute, then press Send again.',
