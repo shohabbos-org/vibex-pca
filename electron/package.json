@@ -1,7 +1,7 @@
 {
   "name": "vibex-pca",
   "productName": "Vibex PCA",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "description": "Vibex PCA edition for Windows and Linux: Claude Code, terminals, a side browser, servers, notes and an MCP server",
   "license": "MIT",
   "author": {
