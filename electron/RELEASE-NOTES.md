@@ -2,6 +2,14 @@
 
 Each version that goes on the update feed, newest first. This file is not in the app: the installer packs only `dist/` and `package.json`.
 
+## 0.9.6
+
+What changes for a person, compared with 0.9.5: nothing on screen. This version holds security updates only.
+
+- The engine is Electron 44.13.3 (it was 44.7.0), with its newer Chromium for the side browser.
+- The library of the local tool server and the version check of the updater have their fixed versions.
+- The build tools have theirs too. They are not in the app.
+
 ## 0.9.5
 
 What changes for a person, compared with 0.9.4:
