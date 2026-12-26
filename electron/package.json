@@ -25,19 +25,28 @@
     "@lydell/node-pty": "1.2.0-beta.15"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "1.32.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@playwright/test": "1.64.0",
     "@types/node": "24.7.0",
     "@types/ssh2": "1.15.5",
     "@untitledui/icons": "0.0.23",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
-    "electron": "44.7.0",
-    "electron-builder": "26.17.0",
+    "electron": "44.13.3",
+    "electron-builder": "26.18.1",
     "electron-updater": "6.8.11",
     "esbuild": "0.28.2",
     "ssh2": "1.17.0",
     "typescript": "5.9.3",
     "zod": "4.6.7"
+  },
+  "overrides": {
+    "@hono/node-server": "2.1.13",
+    "hono": "4.13.27",
+    "cross-spawn": "7.1.2",
+    "minimatch@^9": "11.0.18",
+    "minimatch@^10": "11.0.18",
+    "tar": "8.1.10",
+    "semver@^7": "7.8.6"
   }
 }
