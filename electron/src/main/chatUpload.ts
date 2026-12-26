@@ -1,7 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { createReadStream, statSync } from 'node:fs';
-import { SITE } from './site';
 
 // Files of a server chat reach the server before the message does (chat-first plan, step P2). An image still goes inline, as
 // base64, so it needs none of this. Any other file goes through the chat's own ssh login, on standard input, to the server's
@@ -13,11 +12,10 @@ import { SITE } from './site';
 /// One word for the server's shell, as servers.ts makes it (that file needs Electron, so it is not imported here).
 const shellWord = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`;
 
-/// Binary megabytes. The upload page once refused files between 478 and 500 MiB because a gate counted in decimal units.
+/// Binary megabytes: a gate that counts in decimal units refuses files that are under the limit.
 export const MIB = 1024 * 1024;
 export const MAX_FILE_BYTES = 100 * MIB;
 export const MAX_FILES = 10;
-export const UPLOAD_PAGE = SITE.uploadPage;
 /// The file store's folder uploads/ as the team login sees it (a read-only mount; its folder list is cached for 30 s).
 export const SERVER_UPLOADS = '/srv/pca/uploads';
 /// How long the server may take to show a stored file in the mount, in seconds.
@@ -48,9 +46,9 @@ export interface UploadState {
 }
 
 export const plainErrors = {
-  tooLarge: `This file is larger than 100 MiB. Send it on the upload page: ${UPLOAD_PAGE}`,
+  tooLarge: 'This file is larger than 100 MiB, so the chat cannot send it.',
   tooMany: `At most ${MAX_FILES} files go in one message. Send this file in the next message.`,
-  folder: 'A folder cannot be sent. Make a zip of the folder, then attach the zip.',
+  folder: 'A folder cannot be sent from the chat.',
   unreadable: 'This file cannot be read on this computer. Check that it is still there, then attach it again.',
   empty: 'This file is empty, so there is nothing to send.',
   notPersonFolder: 'Files go to your own folder on the team server. Open your folder (/srv/pca/people/<your key>) as the project.',
@@ -58,7 +56,7 @@ export const plainErrors = {
   network: 'The file did not reach the server. Check the internet connection, then press Send again.',
   timeout: 'The upload took too long. Check the internet connection, then press Send again.',
   changed: 'The file changed on this computer while it was sent. Press Send again.',
-  notReady: `The server cannot take files from the chat yet. Send the file on the upload page: ${UPLOAD_PAGE}`,
+  notReady: 'The team server does not take files. Remove this file, then paste its text into the message. PNG, JPEG, GIF and WebP pictures still work.',
   refusedName: 'The server refused this file name. Rename the file on this computer, then attach it again.',
   serverFull: 'The server has too many files of this name today. Rename the file, then attach it again.',
   unseen: 'The server saved the file, but Claude cannot see it yet. Wait one minute, then press Send again.',

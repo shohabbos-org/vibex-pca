@@ -2,6 +2,13 @@
 
 Each version that goes on the update feed, newest first. This file is not in the app: the installer packs only `dist/` and `package.json`.
 
+## 0.9.5
+
+What changes for a person, compared with 0.9.4:
+
+- A file that the team server cannot take gets a true message: the server does not take files, so paste the text. PNG, JPEG, GIF and WebP pictures still work.
+  Before, the message named an upload page that is gone. The message for a file over 100 MiB does not name it either.
+
 ## 0.9.4
 
 The first version from the public repository. It holds all of 0.9.3, which was built and never went on the feed, so a

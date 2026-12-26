@@ -241,6 +241,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo apt-get update
           sudo apt-get install -y openbox libarchive-tools
 
       - name: Type check
@@ -276,6 +277,7 @@ jobs:
         id: installed-linux
         if: ${{ !cancelled() && runner.os == 'Linux' && steps.fetched.outcome == 'success' }}
         run: |
+          sudo apt-get update
           sudo apt-get install -y ./release/Vibex-PCA-*-linux-amd64.deb
           exe="/opt/Vibex PCA/vibex-pca"
           test -x "$exe"

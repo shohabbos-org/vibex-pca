@@ -66,7 +66,7 @@ The macOS Vibex app (Swift, `../Vibex`) is not changed.
 
 ## Site values
 
-The team server address, the login name, the host key, the upload page and the update feed address are not in the source.
+The team server address, the login name, the host key and the update feed address are not in the source.
 `src/main/site.ts` holds made-up example values, and `site.example.json` shows the shape of the real file.
 A release build (`build.mjs --release`) reads the real values from `site.local.json`. Git never holds that file.
 `VIBEX_PCA_SITE_FILE` can name another file. A test build and a development run keep the example values.
