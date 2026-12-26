@@ -13,7 +13,7 @@ OUT=$(cd "$OUT" && pwd -W)
 KEY="$OUT/made-up-key.pem"
 OTHER="$OUT/other-key.pem"
 # Always a public key that starts with "/", as 1 random key in 64 does. Git Bash rewrites such a value in the environment of
-# a Windows program as if it were a path, so a key that travels that way arrives damaged.
+# a Windows program as if it were a path, so a key that travels that way arrives damaged. The test reads the key file instead.
 PUBLIC=
 until [[ "$PUBLIC" == /* ]]; do
   rm -f "$KEY"
@@ -33,6 +33,5 @@ build() {
 }
 build 9.9.1
 build 9.9.2
-export VIBEX_UPDATE_TEST_KEY="$PUBLIC"
 export VIBEX_UPDATE_PROOF_DIR="$OUT"
 npx playwright test tests/update-windows.spec.ts

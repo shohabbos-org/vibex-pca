@@ -10,12 +10,11 @@ import { firstWindow, tempDir } from './fixtures';
 // builds two PROOF builds, 9.9.1 and 9.9.2, whose feed is http://127.0.0.1:8765/, signs with a made-up key, and starts this.
 // Not exercised here: the release build, the owner's key and the real feed. A release takes neither the key nor the address.
 
-const KEY = process.env.VIBEX_UPDATE_TEST_KEY;
 const proof = process.env.VIBEX_UPDATE_PROOF_DIR;
 const PORT = 8765;
 
 test.describe('self-update on Windows', () => {
-  test.skip(!KEY || !proof || process.platform !== 'win32', 'needs scripts/update-proof-windows.sh on Windows');
+  test.skip(!proof || process.platform !== 'win32', 'needs scripts/update-proof-windows.sh on Windows');
   test.describe.configure({ mode: 'serial' });
   // One install, two refused feeds, and one real update with its restart.
   test.setTimeout(600_000);
@@ -59,11 +58,14 @@ test.describe('self-update on Windows', () => {
   let app: ElectronApplication;
   let page: Page;
 
+  /// The made-up public key, read from its file. It must not come through Git Bash's environment: see update-proof-windows.sh.
+  const publicKey = () => execFileSync(process.execPath, ['scripts/update-release.mjs', 'public-key', path.join(proof!, 'made-up-key.pem')], { cwd: path.join(__dirname, '..'), encoding: 'utf8' }).trim();
+
   async function launch(name: string): Promise<void> {
     const env = {
       ...process.env,
       VIBEX_TEST: '1',
-      VIBEX_UPDATE_TEST_KEY: KEY!,
+      VIBEX_UPDATE_TEST_KEY: publicKey(),
       VIBEX_USER_DATA: path.join(work, `${name}-data`),
       VIBEX_MCP_PORT: '0',
       VIBEX_CLAUDE_MISSING: '1',
