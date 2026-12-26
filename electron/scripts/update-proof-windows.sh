@@ -12,7 +12,13 @@ OUT=$(mktemp -d)
 OUT=$(cd "$OUT" && pwd -W)
 KEY="$OUT/made-up-key.pem"
 OTHER="$OUT/other-key.pem"
-PUBLIC=$(node scripts/update-release.mjs make "$KEY" "$(git rev-parse --show-toplevel)")
+# Always a public key that starts with "/", as 1 random key in 64 does. Git Bash rewrites such a value in the environment of
+# a Windows program as if it were a path, so a key that travels that way arrives damaged. The test reads the key file instead.
+PUBLIC=
+until [[ "$PUBLIC" == /* ]]; do
+  rm -f "$KEY"
+  PUBLIC=$(node scripts/update-release.mjs make "$KEY" "$(git rev-parse --show-toplevel)")
+done
 node scripts/update-release.mjs make "$OTHER" "$(git rev-parse --show-toplevel)" >/dev/null
 sed -i 's#url: https://[^ ]*#url: http://127.0.0.1:8765/#' electron-builder.yml
 grep -q 'url: http://127.0.0.1:8765/' electron-builder.yml
@@ -27,6 +33,5 @@ build() {
 }
 build 9.9.1
 build 9.9.2
-export VIBEX_UPDATE_TEST_KEY="$PUBLIC"
 export VIBEX_UPDATE_PROOF_DIR="$OUT"
 npx playwright test tests/update-windows.spec.ts

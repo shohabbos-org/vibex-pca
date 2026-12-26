@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Made-up release folders, as the hosted job's artifacts hold them: a real 7z inside a made-up NSIS stub, a real .deb layout,
@@ -102,6 +102,27 @@ export interface BuildOptions {
   conpty?: boolean;
 }
 
+/// createPackage of @electron/asar 3.4.1 returns before its last write is on the disk (lib/disk.js: "return out.end()"), so a
+/// reader can get a cut file. This waits until the file is as long as its own header says.
+async function wholeAsar(file: string): Promise<void> {
+  const { getRawHeader } = require('@electron/asar') as { getRawHeader: (f: string) => { header: AsarFolder; headerSize: number } };
+  const bytes = (folder: AsarFolder): number => Object.values(folder.files).reduce((sum, e) => sum + ('files' in e ? bytes(e) : e.size), 0);
+  let seen = 'no header';
+  for (const end = Date.now() + 10_000; Date.now() < end; await new Promise((r) => setTimeout(r, 10))) {
+    try {
+      const { header, headerSize } = getRawHeader(file);
+      const want = 8 + headerSize + bytes(header);
+      const size = statSync(file).size;
+      if (size === want) return;
+      seen = `${size} of ${want} bytes`;
+    } catch (error) {
+      seen = String(error);
+    }
+  }
+  throw new Error(`${file} did not become whole in 10 seconds: ${seen}`);
+}
+interface AsarFolder { files: Record<string, AsarFolder | { size: number }> }
+
 async function appAsar(work: string, out: string, o: BuildOptions, version: string) {
   const { createPackage } = require('@electron/asar') as { createPackage: (src: string, dest: string) => Promise<void> };
   const app = path.join(work, `app-${path.basename(path.dirname(path.dirname(out)))}`);
@@ -111,6 +132,7 @@ async function appAsar(work: string, out: string, o: BuildOptions, version: stri
   writeFileSync(path.join(app, 'dist', 'app.js'), `// vibex-build-kind: ${o.kind ?? 'release'}\nconst k = "${o.pinned}";${o.extra ?? ''}\n`);
   writeFileSync(path.join(app, 'dist', 'main.js'), `// vibex-build-kind: ${o.kind ?? 'release'}\nrequire("./app.js");\n`);
   await createPackage(app, out);
+  await wholeAsar(out);
   rmSync(app, { recursive: true, force: true });
 }
 
